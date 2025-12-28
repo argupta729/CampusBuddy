@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusBuddy - LNMIIT</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#5C59E8">
+
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="auth-page" class="page active">
+        <div class="auth-card">
+            <div class="logo-circle">
+                <i class="ri-graduation-cap-fill"></i>
+            </div>
+            <h2>CampusBuddy</h2>
+            <p class="subtitle">LNMIIT Student Platform</p>
+
+            <form id="authForm" onsubmit="return false;">
+                <div class="input-group">
+                    <i class="ri-mail-line"></i>
+                    <input type="email" id="email" placeholder="student@lnmiit.ac.in" required>
+                </div>
+                <div class="input-group">
+                    <i class="ri-lock-line"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                
+                <button id="loginBtn" class="app-btn-primary">Sign In</button>
+                <button id="registerBtn" class="app-btn-text">Create Account</button>
+                
+                <p id="auth-message"></p>
+            </form>
+        </div>
+    </div>
+
+
+    <div id="main-app" style="display: none;">
+        
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-logo"><i class="ri-graduation-cap-fill"></i></div>
+                    <div>
+                        <h1 id="userGreeting">Hello!</h1>
+                        <p class="user-subtext">Let's be productive today.</p>
+                    </div>
+                </div>
+                <div class="notification-bell"><i class="ri-notification-3-line"></i></div>
+            </div>
+        </header>
+
+        <main class="content-area">
+            
+            <div id="home-page" class="tab-content active">
+                <section class="section-block">
+                    <h3>🚀 Quick Actions</h3>
+                    <div class="quick-grid">
+                        <div class="quick-card" onclick="switchTab('market-page')">
+                            <div class="icon-box yellow"><i class="ri-shopping-bag-3-line"></i></div>
+                            <span>Buy & Sell</span>
+                        </div>
+                        <div class="quick-card" onclick="switchTab('senior-page')">
+                            <div class="icon-box orange"><i class="ri-group-line"></i></div>
+                            <span>Connect</span>
+                        </div>
+                        <div class="quick-card" onclick="switchTab('events-page')">
+                            <div class="icon-box purple"><i class="ri-calendar-event-line"></i></div>
+                            <span>Events</span>
+                        </div>
+                        <div class="quick-card" onclick="switchTab('map-page')">
+                            <div class="icon-box pink"><i class="ri-map-pin-user-line"></i></div>
+                            <span>Map</span>
+                        </div>
+                        <div class="quick-card" onclick="switchTab('notes-page')">
+                            <div class="icon-box green"><i class="ri-book-open-line"></i></div>
+                            <span>Notes</span>
+                        </div>
+                        <div class="quick-card" onclick="switchTab('clubs-page')">
+                            <div class="icon-box blue"><i class="ri-team-line"></i></div>
+                            <span>Clubs</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-block">
+                    <div class="header-split">
+                        <h3>🔔 Live Notices</h3>
+                        <button class="mini-btn" onclick="toggleForm('notice-form')">+ Post</button>
+                    </div>
+                    
+                    <div id="notice-form" class="upload-box hidden">
+                        <input type="text" id="noticeTitle" placeholder="Title">
+                        <input type="text" id="noticeDesc" placeholder="Description">
+                        <button id="postNoticeBtn" class="app-btn-primary">Post Notice</button>
+                    </div>
+
+                    <div id="notices-list">
+                        <div class="loader"></div>
+                    </div>
+                </section>
+            </div>
+
+
+            <div id="market-page" class="tab-content" style="display: none;">
+                <div class="header-split">
+                    <h3>📦 My Listings</h3>
+                    <button class="mini-btn" onclick="toggleForm('market-form')">+ Sell Item</button>
+                </div>
+                
+                <div id="market-form" class="upload-box hidden">
+                    <input type="text" id="prodName" placeholder="Product Name">
+                    <input type="text" id="prodPrice" placeholder="Price (e.g. ₹500)">
+                    <input type="text" id="prodImg" placeholder="Image URL (Optional)">
+                    <input type="text" id="prodContact" placeholder="Your Contact Info">
+                    <button id="postProdBtn" class="app-btn-primary">List Item</button>
+                </div>
+
+                <div id="my-market-list" class="market-grid">
+                    <p style="color:#aaa; font-size:0.9rem;">You haven't listed anything yet.</p>
+                </div>
+
+                <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
+
+                <h3 style="margin-bottom: 15px;">🛒 Explore Market</h3>
+                <div id="public-market-list" class="market-grid">
+                    <div class="loader"></div>
+                </div>
+            </div>
+
+
+            <div id="clubs-page" class="tab-content" style="display: none;">
+                <div class="header-split">
+                    <h3>🎭 Clubs & Societies</h3>
+                    <span class="chip active">All</span>
+                </div>
+                <div id="clubs-grid" class="location-grid"></div>
+            </div>
+
+
+            <div id="map-page" class="tab-content" style="display: none;">
+                <h3>📍 Campus Map</h3>
+                <div class="chips-scroll">
+                    <span class="chip active" onclick="filterMap('all')">All</span>
+                    <span class="chip" onclick="filterMap('hostel')">Hostels</span>
+                    <span class="chip" onclick="filterMap('admin')">Academic</span>
+                </div>
+                
+                <div class="map-wrapper">
+                    <div id="googleMap" class="map-container"></div>
+                    <button class="locate-btn" onclick="locateUser()"><i class="ri-crosshair-2-fill"></i></button>
+                </div>
+                
+                <h4 style="margin: 20px 0 10px;">Popular Locations</h4>
+                <div id="location-grid" class="location-grid"></div>
+            </div>
+
+
+            <div id="notes-page" class="tab-content" style="display: none;">
+                <div class="header-split">
+                    <h3>📚 Study Material</h3>
+                    <button class="mini-btn" onclick="toggleForm('note-form')">+ Share</button>
+                </div>
+                
+                <div id="note-form" class="upload-box hidden">
+                    <input type="text" id="noteSubject" placeholder="Subject">
+                    <input type="text" id="noteLink" placeholder="Drive Link">
+                    <button id="postNoteBtn" class="app-btn-primary">Share</button>
+                </div>
+                
+                <div id="notes-list"><div class="loader"></div></div>
+            </div>
+
+
+            <div id="events-page" class="tab-content" style="display: none;">
+                <div class="header-split">
+                    <h3>📅 Events</h3>
+                    <button class="mini-btn" onclick="toggleForm('event-form')">+ Event</button>
+                </div>
+                
+                <div id="event-form" class="upload-box hidden">
+                    <input type="text" id="eventTitle" placeholder="Event Name">
+                    <input type="date" id="eventDate">
+                    <input type="text" id="eventTag" placeholder="Tag">
+                    <button id="postEventBtn" class="app-btn-primary">Create</button>
+                </div>
+                
+                <div id="events-list"><div class="loader"></div></div>
+            </div>
+
+
+            <div id="senior-page" class="tab-content" style="display: none;">
+                <div class="header-split">
+                    <h3>🤝 Senior Network</h3>
+                    <button class="mini-btn" onclick="toggleForm('senior-form')">Join</button>
+                </div>
+                
+                <div id="senior-form" class="upload-box hidden">
+                    <input type="text" id="seniorName" placeholder="Name">
+                    <input type="text" id="seniorSkill" placeholder="Skill">
+                    <input type="text" id="seniorContact" placeholder="Contact">
+                    <button id="postSeniorBtn" class="app-btn-primary">Join</button>
+                </div>
+                
+                <div id="seniors-list"><div class="loader"></div></div>
+            </div>
+
+
+            <div id="profile-page" class="tab-content" style="display: none;">
+                <div class="profile-wrapper">
+                    <div class="profile-card">
+                        <div class="profile-avatar"><img src="" id="profileImg" alt="Profile"></div>
+                        <h3 id="profileName">Loading...</h3>
+                        <span class="profile-badge">Student Account</span>
+                        <div class="profile-info">
+                            <p><i class="ri-mail-line"></i> <span id="profileEmail">...</span></p>
+                        </div>
+                    </div>
+
+                    <div class="menu-list">
+                        <div class="menu-item">
+                            <i class="ri-moon-line"></i> 
+                            <span>Dark Mode</span>
+                            <div class="toggle-wrapper">
+                                <label class="switch">
+                                    <input type="checkbox" id="darkModeToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="menu-item"><i class="ri-settings-3-line"></i> <span>Settings</span></div>
+                        <div class="menu-item danger" id="logoutBtn">
+                            <i class="ri-logout-box-r-line"></i> <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="bottom-nav-inner">
+                <button class="nav-item active" onclick="switchTab('home-page')"><i class="ri-home-5-line"></i></button>
+                <button class="nav-item" onclick="switchTab('market-page')"><i class="ri-shopping-bag-3-line"></i></button>
+                <button class="nav-item" onclick="switchTab('map-page')"><i class="ri-map-2-line"></i></button>
+                <button class="nav-item" onclick="switchTab('notes-page')"><i class="ri-book-3-line"></i></button>
+                <button class="nav-item" onclick="switchTab('profile-page')"><i class="ri-user-3-line"></i></button>
+            </div>
+        </nav>
+
+    </div>
+    
+    <script type="module" src="script.js"></script>
+    <script>
+        // Simple helper for toggling forms
+        function toggleForm(id){
+            document.getElementById(id).classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>

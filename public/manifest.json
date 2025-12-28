@@ -1,0 +1,20 @@
+{
+  "name": "CampusBuddy - LNMIIT",
+  "short_name": "CampusBuddy",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F8F9FE",
+  "theme_color": "#5C59E8",
+  "icons": [
+    {
+      "src": "https://ui-avatars.com/api/?name=CB&background=5C59E8&color=fff&size=192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ui-avatars.com/api/?name=CB&background=5C59E8&color=fff&size=512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
